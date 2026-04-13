@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto Nejma - Assistant Showroom Premium</title>
+    <style>
+        :root {
+            --bg-page: #f5f7f9;
+            --chat-white: #ffffff;
+            --soft-gray: #f8fafc;
+            --border-color: #e2e8f0;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --accent-blue: #0078d4;
+            --shadow-lux: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        /* --- ZONE CHATBOT GÉANTE ET CENTRÉE --- */
+        #chatbot-container {
+            display: flex;
+            flex-direction: column;
+            width: 75%;
+            min-width: 320px;
+            max-width: 1400px;
+            height: 85vh;
+            background: var(--chat-white);
+            border-radius: 24px;
+            box-shadow: var(--shadow-lux);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* --- HEADER AVEC LOGO MERCEDÈS --- */
+        .header {
+            padding: 20px 40px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: #fff;
+            flex-wrap: wrap;
+        }
+
+        .logo-circle {
+            width: 50px;
+            height: 50px;
+            border: 1px solid var(--border-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+            background: white;
+        }
+
+        .logo-circle svg {
+            width: 30px;
+            fill: none;
+            stroke: var(--text-dark);
+            stroke-width: 2;
+        }
+
+        .header h2 {
+            font-size: 1.2rem;
+            color: var(--text-dark);
+        }
+
+        .header p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* --- FLUX DE CONVERSATION --- */
+        .chat-flow {
+            flex-grow: 1;
+            padding: 30px 40px;
+            overflow-y: auto;
+            background: var(--soft-gray);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .bubble {
+            max-width: 75%;
+            padding: 15px 22px;
+            border-radius: 18px;
+            font-size: 1rem;
+            line-height: 1.5;
+            animation: slideUp 0.3s ease;
+            word-wrap: break-word;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .bot {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .user {
+            background: var(--text-dark);
+            color: #fff;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        /* --- CARTE VOITURE --- */
+        .car-card {
+            background: #fff;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            width: 100%;
+            max-width: 600px;
+            margin-top: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .car-img {
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+            background: #e2e8f0;
+            display: block;
+        }
+
+        .car-info {
+            padding: 20px;
+        }
+
+        .car-info h3 {
+            color: var(--accent-blue);
+            margin-bottom: 10px;
+            font-size: 1.4rem;
+        }
+
+        .car-info p {
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            color: var(--text-dark);
+        }
+
+        .car-info b {
+            color: var(--text-muted);
+            width: 85px;
+            display: inline-block;
+        }
+
+        /* --- ZONE DE SUGGESTIONS (QUESTIONS) --- */
+        .suggestions {
+            padding: 20px 30px;
+            background: #fff;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .suggestion-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 12px;
+            max-height: 180px;
+            overflow-y: auto;
+            padding: 5px 0;
+        }
+
+        .quest-btn {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            padding: 10px 16px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            text-align: left;
+            color: var(--text-dark);
+        }
+
+        .quest-btn:hover {
+            background: var(--soft-gray);
+            border-color: var(--accent-blue);
+            transform: translateY(-2px);
+        }
+
+        .label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--accent-blue);
+            font-weight: 800;
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            #chatbot-container {
+                width: 95%;
+                height: 90vh;
+            }
+
+            .chat-flow {
+                padding: 20px;
+            }
+
+            .header {
+                padding: 15px 20px;
+            }
+
+            .bubble {
+                max-width: 90%;
+            }
+
+            .suggestions {
+                padding: 15px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="chatbot-container">
+    <div class="header">
+        <div class="logo-circle">
+            <!-- Logo Mercedes-Benz stylisé (simple) -->
+            <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" stroke="currentColor" stroke-width="2" fill="none"/>
+                <path d="M50 15 L50 50 L20 70" stroke="currentColor" stroke-width="2" fill="none"/>
+                <path d="M50 50 L80 70" stroke="currentColor" stroke-width="2" fill="none"/>
+                <line x1="50" y1="50" x2="50" y2="85" stroke="currentColor" stroke-width="2"/>
+            </svg>
+        </div>
+        <div>
+            <h2>Auto Nejma Assistant</h2>
+            <p>Expert Mercedes-Benz Maroc</p>
+        </div>
+    </div>
+
+    <div class="chat-flow" id="flow">
+        <div class="bubble bot">Bonjour ! Je suis votre conseiller Auto Nejma. Cliquez sur l'un des modèles ci-dessous pour découvrir ses caractéristiques et sa photo.</div>
+    </div>
+
+    <div class="suggestions">
+        <div class="label">Choisissez un modèle pour voir les détails :</div>
+        <div class="suggestion-grid" id="grid"></div>
+    </div>
+</div>
+
+<script>
+    const CARS = [
+        { name: "Classe A", type: "Berline compacte", usage: "Ville / Quotidien", power: "109 à 421 ch", img: "https://www.largus.fr/images/styles/max_1300x1300/public/2026-01/mercedes-classe-a-180-2023-bbr-040_4.jpg?itok=6niM8wfI" },
+        { name: "Classe B", type: "Monospace compact", usage: "Famille / Confort", power: "116 à 224 ch", img: "https://cdn.motor1.com/images/mgl/K6wOl/s1/4x3/essai-mercedes-classe-b-2019.webp" },
+        { name: "Classe C", type: "Berline", usage: "Polyvalent", power: "150 à 680 ch", img: "https://www.leguideauto.ma/contents/cars/pictures/2021/12/large/oRcpIpaOSsjUvdWJ372IhEwRY2VS0WlkJH0pIsZV.webp" },
+        { name: "Classe S", type: "Berline luxe", usage: "Prestige / Chauffeur", power: "313 à 802 ch", img: "https://www.lequipe.fr/_medias/img-photo-jpg/la-nouvelle-berline-limousine-mercedes-classe-s-tibo/1500000001450721/386:14,1680:1307-828-828-75/cf44b" },
+        { name: "Classe E", type: "Berline executive", usage: "Professionnel / Confort", power: "160 à 612 ch", img: "https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?q=80&w=800" },
+        { name: "Classe G", type: "SUV tout-terrain", usage: "Off-road / Prestige", power: "286 à 630+ ch", img: "https://images.unsplash.com/photo-1520031441872-265e4ff70366?q=80&w=800" },
+        { name: "GLA", type: "SUV compact", usage: "Ville", power: "116 à 421 ch", img: "https://images.unsplash.com/photo-1606148632359-254d48505531?q=80&w=800" },
+        { name: "EQS", type: "Berline électrique luxe", usage: "Prestige électrique", power: "333 à 761 ch", img: "https://images.unsplash.com/photo-1617469767053-d3b523a0b982?q=80&w=800" }
+    ];
+
+    const flow = document.getElementById('flow');
+    const grid = document.getElementById('grid');
+
+    function init() {
+        CARS.forEach(car => {
+            const btn = document.createElement('button');
+            btn.className = 'quest-btn';
+            btn.textContent = "Mercedes " + car.name;
+            btn.onclick = () => selectCar(car);
+            grid.appendChild(btn);
+        });
+    }
+
+    function selectCar(car) {
+        // Message utilisateur
+        const userMsg = document.createElement('div');
+        userMsg.className = 'bubble user';
+        userMsg.textContent = "Je veux voir la " + car.name;
+        flow.appendChild(userMsg);
+        flow.scrollTop = flow.scrollHeight;
+
+        // Réponse Bot avec Carte
+        setTimeout(() => {
+            const botMsg = document.createElement('div');
+            botMsg.className = 'bubble bot';
+            botMsg.style.width = "auto";
+            botMsg.style.maxWidth = "100%";
+            botMsg.innerHTML = `
+                Voici les détails pour la <strong>Mercedes-Benz ${car.name}</strong> :
+                <div class="car-card">
+                    <img src="${car.img}" class="car-img" alt="Mercedes ${car.name}" onerror="this.src='https://via.placeholder.com/800x400?text=Image+non+disponible'">
+                    <div class="car-info">
+                        <h3>${car.name}</h3>
+                        <p><b>Type :</b> ${car.type}</p>
+                        <p><b>Usage :</b> ${car.usage}</p>
+                        <p><b>Puissance :</b> ${car.power}</p>
+                    </div>
+                </div>
+            `;
+            flow.appendChild(botMsg);
+            flow.scrollTop = flow.scrollHeight;
+        }, 400);
+    }
+
+    init();
+</script>
+</body>
+</html>
